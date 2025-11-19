@@ -1,3 +1,10 @@
+function random(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]]
+    }
+}
+
 function createFormRegister() {
     const form = document.createElement('form')
 
@@ -22,6 +29,7 @@ function createFormRegister() {
     inputPassword.classList.add('formRegistInput')
 
     pName.classList.add('formRegistInput')
+
     pSurname.classList.add('formRegistInput')
     pLogin.classList.add('formRegistInput')
     pPassword.classList.add('formRegistInput')
@@ -73,53 +81,11 @@ function saveToLocalStorage(arr, text) {
     localStorage.setItem(text, JSON.stringify(arr))
 }
 
-let arrayStudents = JSON.parse(localStorage.getItem('Students')) || []
-let loginStudents = []
-
-
-function createAppRegister() {
-    const conteiner = document.getElementById('app')
-
-    const avtorizationDiv = createDiv('avtorizationDiv')
-    conteiner.append(avtorizationDiv)
-
-
-    const formRegister = createFormRegister()
-    avtorizationDiv.append(formRegister.form)
-
-    formRegister.button.addEventListener('click', (e) => {
-        e.preventDefault()
-
-        const inputName = formRegister.inputName.value.trim()
-        const inputSurname = formRegister.inputSurname.value.trim()
-        const inputLogin = formRegister.inputLogin.value.trim()
-        const inputPassword = String(formRegister.inputPassword.value.trim())
-
-        if (inputName !== '' && inputSurname !== '' && inputLogin !== '' && inputPassword !== '') {
-            if (inputPassword.length >= 6) {
-
-                let student = {
-                    name: inputName,
-                    surname: inputSurname,
-                    login: inputLogin,
-                    password: inputPassword
-                }
-                arrayStudents.push(student)
-                saveToLocalStorage(arrayStudents, 'Students')
-                avtorizationDiv.innerHTML = ''
-                createAppLogin()
-
-            } else {
-                alert('Кароткий пароль!')
-            }
-        } else {
-            alert('Заполните все поля!')
-        }
-    })
+function createButton(text) {
+    const button = document.createElement('button')
+    button.textContent = text
+    return button
 }
-
-document.addEventListener('DOMContentLoaded', createAppRegister)
-
 
 function createFormLogin() {
     const form = document.createElement('form')
@@ -171,13 +137,57 @@ function createButtonRegist() {
     return button
 }
 
+function craeteWelcomeText(name, surname) {
+    const p = document.createElement('p')
+    p.textContent = 'Добрый день ' + surname + ' ' + name
+    return p
+}
 
 
+let arrayStudents = JSON.parse(localStorage.getItem('Students')) || []
+let loginStudents = []
 
 
+function createAppRegister() {
+    const conteiner = document.getElementById('app')
+
+    const avtorizationDiv = createDiv('avtorizationDiv')
+    conteiner.append(avtorizationDiv)
 
 
+    const formRegister = createFormRegister()
+    avtorizationDiv.append(formRegister.form)
 
+    formRegister.button.addEventListener('click', (e) => {
+        e.preventDefault()
+
+        const inputName = formRegister.inputName.value.trim()
+        const inputSurname = formRegister.inputSurname.value.trim()
+        const inputLogin = formRegister.inputLogin.value.trim()
+        const inputPassword = String(formRegister.inputPassword.value.trim())
+
+        if (inputName !== '' && inputSurname !== '' && inputLogin !== '' && inputPassword !== '') {
+            if (inputPassword.length >= 6) {
+
+                let student = {
+                    name: inputName,
+                    surname: inputSurname,
+                    login: inputLogin,
+                    password: inputPassword
+                }
+                arrayStudents.push(student)
+                saveToLocalStorage(arrayStudents, 'Students')
+                avtorizationDiv.innerHTML = ''
+                createAppLogin()
+
+            } else {
+                alert('Кароткий пароль!')
+            }
+        } else {
+            alert('Заполните все поля!')
+        }
+    })
+}
 
 function createAppLogin() {
     const conteiner = document.getElementById('app')
@@ -231,27 +241,70 @@ function createAppLogin() {
     })
 }
 
+let questionArray = [{
+    id: 1,
+    question: "Почему трава зеленая?",
+    options: ["Потому что", "Да", "Нет", "Фотозинтез"],
+    correctAnswer: 4
+}, {
+    id: 2,
+    question: "Вести груша нельзя скушать",
+    options: ["Яблоко", "Груша", "Лампочка", "Лапочка"],
+    correctAnswer: 3
+}, {
+    id: 3,
+    question: "Js это",
+    options: ["Язык программирования", "Язык", "Буквы", "Да"],
+    correctAnswer: 1
+}]
 
-function craeteWelcomeText(name, surname) {
-    const p = document.createElement('p')
-    p.textContent = 'Добрый день ' + surname + ' ' + name
-    return p
+let questionIndex = 0
+let countResult = 0
+
+function craeteQuestion() {
+  const kvizDiv = document.getElementById('kvizDiv');
+  kvizDiv.innerHTML = ''
+
+  if (questionIndex >= questionArray.length) {
+    const resultP = document.createElement('p')
+    resultP.textContent = 'Вы набрали ' + countResult + ' правильных ответов.'
+    kvizDiv.append(resultP)
+    return
+  }
+
+  const questions = questionArray[questionIndex]
+
+  const pQuestion = document.createElement('p')
+  pQuestion.textContent = questions.question
+  kvizDiv.append(pQuestion)
+
+  questions.options.forEach((option, index) => {
+    const btn = document.createElement('button')
+    btn.textContent = option
+
+    btn.addEventListener('click', () => {
+      if (index + 1 === questions.correctAnswer) {
+        countResult++
+      }
+      questionIndex++
+      craeteQuestion()
+    })
+
+    kvizDiv.append(btn)
+  })
 }
 
 
 
-function createAppWelcome(name, surname) {
-    const conteiner = document.getElementById('app')
-    conteiner.innerHTML = ''
 
-    const welcomeDiv = createDiv('welcomeDiv')
-    conteiner.append(welcomeDiv)
+function createAppKviz() {
+  const container = document.getElementById('app')
+  container.innerHTML = ''
 
-    const welcomeText = craeteWelcomeText(name, surname)
-    welcomeDiv.append(welcomeText)
+  const kvizDiv = document.createElement('div')
+  kvizDiv.id = 'kvizDiv'
+  container.appendChild(kvizDiv)
 
-
-
+  craeteQuestion()
 }
-
-// document.addEventListener('DOMContentLoaded', createAppWelcome)
+document.addEventListener('DOMContentLoaded', createAppKviz)
