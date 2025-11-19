@@ -69,13 +69,15 @@ function createDiv(text) {
     return div
 }
 
-function saveToLocalStorage(arr) {
-    localStorage.setItem('Students', JSON.stringify(arr));
+function saveToLocalStorage(arr, text) {
+    localStorage.setItem(text, JSON.stringify(arr))
 }
 
-let arrayStudents = []
+let arrayStudents = JSON.parse(localStorage.getItem('Students')) || []
+let loginStudents = []
 
-function createApp() {
+
+function createAppRegister() {
     const conteiner = document.getElementById('app')
 
     const avtorizationDiv = createDiv('avtorizationDiv')
@@ -87,6 +89,7 @@ function createApp() {
 
     formRegister.button.addEventListener('click', (e) => {
         e.preventDefault()
+
         const inputName = formRegister.inputName.value.trim()
         const inputSurname = formRegister.inputSurname.value.trim()
         const inputLogin = formRegister.inputLogin.value.trim()
@@ -102,7 +105,7 @@ function createApp() {
                     password: inputPassword
                 }
                 arrayStudents.push(student)
-                saveToLocalStorage(arrayStudents)
+                saveToLocalStorage(arrayStudents, 'Students')
                 avtorizationDiv.innerHTML = ''
                 createAppLogin()
 
@@ -115,7 +118,7 @@ function createApp() {
     })
 }
 
-document.addEventListener('DOMContentLoaded', createApp)
+document.addEventListener('DOMContentLoaded', createAppRegister)
 
 
 function createFormLogin() {
@@ -179,6 +182,8 @@ function createButtonRegist() {
 function createAppLogin() {
     const conteiner = document.getElementById('app')
 
+    conteiner.innerHTML = ''
+
     const loginDiv = createDiv('loginDiv')
     conteiner.append(loginDiv)
 
@@ -190,34 +195,44 @@ function createAppLogin() {
 
     loginForm.button.addEventListener('click', (e) => {
         e.preventDefault()
+
         const inputLogin = loginForm.inputLogin.value.trim()
         const inputPassword = String(loginForm.inputPassword.value.trim())
-
-        let index = 0
-
+        let foundStudentIndex = -1
         if (inputLogin !== '' && inputPassword !== '') {
-
             arrayStudents.forEach(student => {
-                index += 1
-
                 if (student.login == inputLogin && student.password == inputPassword) {
-                    conteiner.innerHTML = ''
-                    createAppWelcome()
-                    return index
-                } else {
-                    alert('Зарегестрируйтесь')
-                    registButton.disabled = false
+
+                    let loginStudent = {
+                        name: student.name,
+                        surname: student.surname,
+                        login: student.login,
+                        password: student.password
+                    }
+                    foundStudentIndex = 1
+                    loginStudents = [loginStudent]
+                    createAppWelcome(loginStudent.name, loginStudent.surname)
+                    return
                 }
             })
+            if (foundStudentIndex == -1) {
+                alert('Зарегестрируйтесь')
+                registButton.disabled = false
+            }
         } else {
             alert('Заполните все поля!')
         }
 
     })
+
+    registButton.addEventListener('click', () => {
+        conteiner.innerHTML = ''
+        createAppRegister()
+    })
 }
 
 
-function craeteWelcomeText(name, surname){
+function craeteWelcomeText(name, surname) {
     const p = document.createElement('p')
     p.textContent = 'Добрый день ' + surname + ' ' + name
     return p
@@ -225,14 +240,18 @@ function craeteWelcomeText(name, surname){
 
 
 
-function createAppWelcome() {
+function createAppWelcome(name, surname) {
     const conteiner = document.getElementById('app')
+    conteiner.innerHTML = ''
 
-    const welcomeDiv = createDiv('lowelcomeDivginDiv')
+    const welcomeDiv = createDiv('welcomeDiv')
     conteiner.append(welcomeDiv)
 
-    arrayStudents.forEach(student => {})
+    const welcomeText = craeteWelcomeText(name, surname)
+    welcomeDiv.append(welcomeText)
+
+
 
 }
 
-document.addEventListener('DOMContentLoaded', createAppWelcome)
+// document.addEventListener('DOMContentLoaded', createAppWelcome)
