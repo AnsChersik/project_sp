@@ -1,3 +1,26 @@
+let questionArray = [{
+    id: 1,
+    question: "Почему трава зеленая?",
+    options: ["Потому что", "Да", "Нет", "Фотозинтез"],
+    correctAnswer: 4
+}, {
+    id: 2,
+    question: "Вести груша нельзя скушать",
+    options: ["Яблоко", "Груша", "Лампочка", "Лапочка"],
+    correctAnswer: 3
+}, {
+    id: 3,
+    question: "Js это",
+    options: ["Язык программирования", "Язык", "Буквы", "Да"],
+    correctAnswer: 1
+}]
+
+let questionIndex = 0
+let countResult = 0
+
+let arrayStudents = JSON.parse(localStorage.getItem('Students')) || []
+let loginStudents = []
+
 function random(array) {
     for (let i = array.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -144,8 +167,27 @@ function craeteWelcomeText(name, surname) {
 }
 
 
-let arrayStudents = JSON.parse(localStorage.getItem('Students')) || []
-let loginStudents = []
+function createAppWelcome(name, surname) {
+    const conteiner = document.getElementById('app')
+    conteiner.innerHTML = ''
+
+    const welcomeDiv = createDiv('welcomeDiv')
+    conteiner.append(welcomeDiv)
+
+    const welcomeText = craeteWelcomeText(name, surname)
+    welcomeDiv.append(welcomeText)
+
+    const buttonContinue = createButton('Перейти к квесту')
+    welcomeDiv.append(buttonContinue)
+
+    buttonContinue.addEventListener('click', () => {
+        conteiner.innerHTML = ''
+
+        createAppKviz()
+    })
+
+
+}
 
 
 function createAppRegister() {
@@ -241,70 +283,56 @@ function createAppLogin() {
     })
 }
 
-let questionArray = [{
-    id: 1,
-    question: "Почему трава зеленая?",
-    options: ["Потому что", "Да", "Нет", "Фотозинтез"],
-    correctAnswer: 4
-}, {
-    id: 2,
-    question: "Вести груша нельзя скушать",
-    options: ["Яблоко", "Груша", "Лампочка", "Лапочка"],
-    correctAnswer: 3
-}, {
-    id: 3,
-    question: "Js это",
-    options: ["Язык программирования", "Язык", "Буквы", "Да"],
-    correctAnswer: 1
-}]
-
-let questionIndex = 0
-let countResult = 0
-
 function craeteQuestion() {
-  const kvizDiv = document.getElementById('kvizDiv');
-  kvizDiv.innerHTML = ''
+    const kvizDiv = document.getElementById('kvizDiv');
+    kvizDiv.innerHTML = ''
 
-  if (questionIndex >= questionArray.length) {
-    const resultP = document.createElement('p')
-    resultP.textContent = 'Вы набрали ' + countResult + ' правильных ответов.'
-    kvizDiv.append(resultP)
-    return
-  }
+    if (questionIndex >= questionArray.length) {
+        const resultP = document.createElement('p')
+        resultP.textContent = 'Вы набрали ' + countResult + ' правильных ответов.'
+        const buttonReset = createButton('Начать заново')
 
-  const questions = questionArray[questionIndex]
+        kvizDiv.append(resultP)
+        kvizDiv.append(buttonReset)
 
-  const pQuestion = document.createElement('p')
-  pQuestion.textContent = questions.question
-  kvizDiv.append(pQuestion)
+        buttonReset.addEventListener('click', () => {
+            createAppKviz()
+        })
+        return
+    }
 
-  questions.options.forEach((option, index) => {
-    const btn = document.createElement('button')
-    btn.textContent = option
+    const questions = questionArray[questionIndex]
 
-    btn.addEventListener('click', () => {
-      if (index + 1 === questions.correctAnswer) {
-        countResult++
-      }
-      questionIndex++
-      craeteQuestion()
+    const pQuestion = document.createElement('p')
+    pQuestion.textContent = questions.question
+    kvizDiv.append(pQuestion)
+
+    questions.options.forEach((option, index) => {
+        const btn = document.createElement('button')
+        btn.textContent = option
+
+        btn.addEventListener('click', () => {
+            if (index + 1 === questions.correctAnswer) {
+                countResult++
+            }
+            questionIndex++
+            craeteQuestion()
+        })
+
+        kvizDiv.append(btn)
     })
-
-    kvizDiv.append(btn)
-  })
 }
-
-
-
 
 function createAppKviz() {
-  const container = document.getElementById('app')
-  container.innerHTML = ''
+    questionIndex = 0
+    countResult = 0
+    const container = document.getElementById('app')
+    container.innerHTML = ''
 
-  const kvizDiv = document.createElement('div')
-  kvizDiv.id = 'kvizDiv'
-  container.appendChild(kvizDiv)
+    const kvizDiv = document.createElement('div')
+    kvizDiv.id = 'kvizDiv'
+    container.append(kvizDiv)
 
-  craeteQuestion()
+    craeteQuestion()
 }
-document.addEventListener('DOMContentLoaded', createAppKviz)
+document.addEventListener('DOMContentLoaded', createAppRegister)
